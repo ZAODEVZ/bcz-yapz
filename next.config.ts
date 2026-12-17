@@ -1,6 +1,11 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
+  // The comment and admin API routes check slugs against the transcripts, so
+  // the markdown has to ship with those functions.
+  outputFileTracingIncludes: {
+    '/api/**/*': ['./content/transcripts/**/*'],
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
     remotePatterns: [

@@ -9,6 +9,7 @@ import { relatedEpisodes } from '@/lib/related'
 import { BCZ_YAPZ_PAGE } from '@/lib/config'
 import { ShareButtons } from '@/app/_components/ShareButtons'
 import { SeekButton } from '@/app/_components/SeekButton'
+import { Comments } from '@/app/_components/Comments'
 
 const SITE_URL = 'https://bczyapz.com'
 
@@ -266,6 +267,8 @@ export default async function EpisodePage({ params }: PageProps) {
           </div>
         </section>
       ) : null}
+
+      <Comments slug={slug} />
 
       {related.length > 0 ? (
         <section className="border-t border-white/10 bg-[#0a1628] px-4 py-8 sm:px-6 lg:px-8">
