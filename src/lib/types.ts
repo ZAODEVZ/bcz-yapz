@@ -16,6 +16,10 @@ function parseDate(value: unknown): string | null {
 export const EpisodeFrontmatterSchema = z.object({
   title: z.string(),
   show: z.literal('BCZ YapZ'),
+  // 'creatorz' = ZAO CreatorZ: Zaal's official interviews with ZAO creators,
+  // an offshoot of the show (Zaal, 17 Dec 2026). Listed on /creatorz as well
+  // as in the main archive. Every existing episode is 'yapz'.
+  series: z.enum(['yapz', 'creatorz']).optional().default('yapz'),
   episode: z.number().int().positive().optional(),
   guest: z.string(),
   guest_alias: z.string().optional(),
