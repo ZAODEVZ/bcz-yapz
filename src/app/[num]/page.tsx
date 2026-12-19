@@ -5,6 +5,8 @@ import type { Metadata } from 'next'
 import { getAllEpisodes } from '@/lib/episodes'
 import { getAllUpcoming } from '@/lib/upcoming'
 import { SITE_SHARE_IMAGE } from '@/lib/config'
+import { commentSlug, googleCalendarUrl } from '@/lib/invite'
+import { Comments } from '@/app/_components/Comments'
 import { LiveStage } from '@/app/live/LiveStage'
 import { StartTime } from './StartTime'
 
@@ -167,7 +169,27 @@ export default async function EpisodeNumberPage({ params }: PageProps) {
                 ))}
               </div>
             </div>
-            {youtubeId ? null : <StartTime startsAt={u.starts_at} durationMin={u.duration_min} />}
+            {youtubeId ? null : (
+              <div className="space-y-3">
+                <StartTime startsAt={u.starts_at} durationMin={u.duration_min} />
+                <div className="flex flex-wrap gap-2 text-sm">
+                  <a
+                    href={googleCalendarUrl(u)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-md border border-white/10 bg-white/5 px-4 py-2 text-white/85 transition hover:border-[#f5a623]/60 hover:text-[#f5a623]"
+                  >
+                    Add to Google Calendar
+                  </a>
+                  <a
+                    href={`/${u.episode}/invite.ics`}
+                    className="rounded-md border border-white/10 bg-white/5 px-4 py-2 text-white/85 transition hover:border-[#f5a623]/60 hover:text-[#f5a623]"
+                  >
+                    Apple or Outlook
+                  </a>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -180,6 +202,8 @@ export default async function EpisodeNumberPage({ params }: PageProps) {
           </div>
         </section>
       )}
+
+      <Comments slug={commentSlug(u)} />
 
       <section className="border-t border-white/10 px-4 py-10 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-5xl">

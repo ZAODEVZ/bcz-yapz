@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   // The comment and admin API routes check slugs against the transcripts, so
   // the markdown has to ship with those functions.
   outputFileTracingIncludes: {
-    '/api/**/*': ['./content/transcripts/**/*'],
+    '/api/**/*': ['./content/transcripts/**/*', './content/upcoming/**/*'],
   },
   images: {
     formats: ['image/avif', 'image/webp'],

@@ -21,6 +21,8 @@ export const UpcomingSchema = z.object({
   watch_url: z.string().url(),
   youtube_video_id: z.string().optional(),
   thumbnail: z.string().optional(),
+  /** Only when the published slug will not be <air date>-<guest>. See commentSlug. */
+  episode_slug: z.string().optional(),
   announce_urls: z.array(z.string().url()).optional().default([]),
   topics: z.array(z.string()).optional().default([]),
   summary: z.string().optional().default(''),

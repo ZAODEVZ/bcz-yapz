@@ -3,6 +3,8 @@ import { db, dbConfigured, eq } from '@/lib/server/db'
 import { getSession, viewerCanModerate } from '@/lib/server/auth'
 import { cleanComment, SLUG_RE } from '@/lib/roles'
 import { getAllEpisodes } from '@/lib/episodes'
+import { commentSlug } from '@/lib/invite'
+import { getAllUpcoming } from '@/lib/upcoming'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -46,7 +48,8 @@ export async function POST(req: NextRequest) {
   if (!SLUG_RE.test(slug)) return NextResponse.json({ error: 'bad slug' }, { status: 400 })
   if (!body) return NextResponse.json({ error: 'Comments are 1 to 2000 characters' }, { status: 400 })
   const episodes = await getAllEpisodes()
-  if (!episodes.some((e) => e.slug === slug)) return NextResponse.json({ error: 'no such episode' }, { status: 404 })
+  const known = episodes.some((e) => e.slug === slug) || getAllUpcoming().some((u) => commentSlug(u) === slug)
+  if (!known) return NextResponse.json({ error: 'no such episode' }, { status: 404 })
 
   // Light flood guard: at most 5 comments a minute per person.
   const since = new Date(Date.now() - 60_000).toISOString()

@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "ingest:bonfire": "python3 scripts/generate-bonfire-ingest.py",
     "rip:audio": "python3 scripts/rip-and-upload.py",
+    "invite": "node scripts/guest-invite.mjs",
     "new-ep": "python3 scripts/new-ep.py",
     "resolve-guest": "python3 scripts/resolve-guest.py",
     "draft-socials": "python3 scripts/draft-socials.py",
