@@ -3,7 +3,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import type { Metadata } from 'next'
 import { getAllEpisodes } from '@/lib/episodes'
-import { getAllUpcoming } from '@/lib/upcoming'
+import { getAllUpcoming, guestLink } from '@/lib/upcoming'
 import { SITE_SHARE_IMAGE } from '@/lib/config'
 import { LiveStage } from '@/app/live/LiveStage'
 import { StartTime } from './StartTime'
@@ -154,15 +154,15 @@ export default async function EpisodeNumberPage({ params }: PageProps) {
                 >
                   {youtubeId ? 'Watch on YouTube' : 'Watch live'}
                 </a>
-                {u.guest_links.map((href) => (
+                {u.guest_links.map((entry) => guestLink(entry, u.guest)).map(({ url, label }) => (
                   <a
-                    key={href}
-                    href={href}
+                    key={url}
+                    href={url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="rounded-md border border-white/10 bg-white/5 px-4 py-2 text-white/85 transition hover:border-[#f5a623]/60 hover:text-[#f5a623]"
                   >
-                    Follow {u.guest}
+                    {label}
                   </a>
                 ))}
               </div>

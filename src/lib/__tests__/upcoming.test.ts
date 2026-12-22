@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseUpcoming, upcomingState, currentUpcoming, getAllUpcoming } from '../upcoming'
+import { parseUpcoming, upcomingState, currentUpcoming, getAllUpcoming, guestLink } from '../upcoming'
 
 const VALID = `---
 episode: 25
@@ -22,6 +22,26 @@ describe('upcoming', () => {
     expect(parseUpcoming('25-someone', VALID)?.youtube_video_id).toBeUndefined()
     const aired = VALID.replace('---\nepisode', '---\nyoutube_video_id: abc123\nepisode')
     expect(parseUpcoming('25-someone', aired)?.youtube_video_id).toBe('abc123')
+  })
+
+  it('labels a plain guest link Follow <guest>, and keeps a named label', () => {
+    const withLinks = VALID.replace(
+      'guest: Someone\n',
+      'guest: Someone\nguest_links:\n  - https://example.com/a\n  - url: https://example.com/b\n    label: Org\n'
+    )
+    const u = parseUpcoming('25-someone', withLinks)
+    expect(u?.guest_links.map((l) => guestLink(l, u.guest))).toEqual([
+      { url: 'https://example.com/a', label: 'Follow Someone' },
+      { url: 'https://example.com/b', label: 'Org' },
+    ])
+  })
+
+  it('rejects a named guest link with an empty label', () => {
+    const bad = VALID.replace(
+      'guest: Someone\n',
+      "guest: Someone\nguest_links:\n  - url: https://example.com/b\n    label: ''\n"
+    )
+    expect(parseUpcoming('x', bad)).toBeNull()
   })
 
   it('rejects frontmatter without a watch url', () => {

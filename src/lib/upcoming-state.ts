@@ -22,3 +22,11 @@ export function currentUpcoming<T extends { starts_at: string; duration_min: num
   open.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
   return open[0] ?? null
 }
+
+// One guest link as a button: a plain URL keeps the old "Follow <guest>" label.
+export function guestLink(
+  entry: string | { url: string; label: string },
+  guest: string
+): { url: string; label: string } {
+  return typeof entry === 'string' ? { url: entry, label: `Follow ${guest}` } : entry
+}
