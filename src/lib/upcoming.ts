@@ -15,7 +15,11 @@ export const UpcomingSchema = z.object({
   title: z.string(),
   guest: z.string(),
   guest_org: z.string().optional(),
-  guest_links: z.array(z.string().url()).optional().default([]),
+  // A plain URL shows as "Follow <guest>". Use { url, label } to name the button.
+  guest_links: z
+    .array(z.union([z.string().url(), z.object({ url: z.string().url(), label: z.string().min(1) })]))
+    .optional()
+    .default([]),
   starts_at: z.preprocess(toIso, z.string().datetime()),
   duration_min: z.number().int().positive().optional().default(90),
   watch_url: z.string().url(),
@@ -28,7 +32,7 @@ export const UpcomingSchema = z.object({
 
 export type Upcoming = z.infer<typeof UpcomingSchema> & { slug: string }
 
-export { upcomingState, currentUpcoming, type UpcomingState } from './upcoming-state'
+export { upcomingState, currentUpcoming, guestLink, type UpcomingState } from './upcoming-state'
 
 export function parseUpcoming(slug: string, raw: string): Upcoming | null {
   const parsed = matter(raw)
