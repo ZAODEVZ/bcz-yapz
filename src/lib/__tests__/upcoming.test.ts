@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parseUpcoming, upcomingState, currentUpcoming, getAllUpcoming } from '../upcoming'
 
@@ -52,8 +54,12 @@ describe('upcoming', () => {
   })
 
   it('every file in content/upcoming validates', () => {
+    // No file, or no folder, is a valid empty schedule. A file that fails to
+    // parse is dropped by getAllUpcoming, so compare against what is on disk.
+    const dir = path.join(process.cwd(), 'content/upcoming')
+    const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.md')) : []
     const all = getAllUpcoming()
-    expect(all.length).toBeGreaterThan(0)
+    expect(all.map((u) => `${u.slug}.md`).sort()).toEqual(files.sort())
     for (const u of all) expect(u.slug.startsWith(String(u.episode))).toBe(true)
   })
 })
