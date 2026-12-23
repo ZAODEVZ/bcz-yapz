@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { SITE_SHARE_IMAGE } from '@/lib/config'
 import Link from 'next/link'
-import { currentUpcoming, getAllUpcoming } from '@/lib/upcoming'
+import { getLiveSchedule } from '@/lib/upcoming'
 import { LiveGuest } from './LiveGuest'
 import { LiveStage } from './LiveStage'
 
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 }
 
 export default function LivePage() {
-  const upcoming = getAllUpcoming()
+  const { upcoming, initial } = getLiveSchedule()
 
   return (
     <main className="min-h-screen bg-[#0a1628] text-white">
@@ -83,7 +83,7 @@ export default function LivePage() {
             </div>
           </div>
 
-          <LiveGuest upcoming={upcoming} initial={currentUpcoming(upcoming, Date.now())} />
+          <LiveGuest upcoming={upcoming} initial={initial} />
 
           <LiveStage />
         </div>

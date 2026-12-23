@@ -55,8 +55,8 @@ export default function PressPage() {
           <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.04] p-5">
             <div className="font-mono text-sm text-white/90">BCZ YapZ</div>
             <div className="mt-2 text-xs text-white/55">
-              Always capitalized as "BCZ YapZ" - never "BCZ Yaps" or "bcz
-              yapz". One word, capital B-C-Z, capital Y, capital Z at the end.
+              Always capitalized as &quot;BCZ YapZ&quot; - never &quot;BCZ Yaps&quot; or &quot;bcz
+              yapz&quot;. One word, capital B-C-Z, capital Y, capital Z at the end.
             </div>
           </div>
 

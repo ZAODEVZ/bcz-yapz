@@ -13,6 +13,7 @@ interface SearchDoc {
   guestOrg?: string
   topics: string[]
   startSec: number
+  anchor: string
   text: string
 }
 
@@ -41,6 +42,7 @@ export async function GET() {
         guestOrg: ep.frontmatter.guest_org,
         topics: ep.frontmatter.topics,
         startSec: para.startSec,
+        anchor: para.anchor,
         text,
       })
     }

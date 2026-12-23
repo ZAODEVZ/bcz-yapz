@@ -6,6 +6,7 @@ import type { Episode } from '@/lib/types'
 import type { Chapter } from '@/lib/chapters'
 
 interface EpisodeListCardProps {
+  hideSummary?: boolean
   episode: Episode
   /** Canonical path, worked out by the list that has the whole catalog. */
   href: string
@@ -16,6 +17,7 @@ export function EpisodeListCard({
   episode,
   href,
   chapters,
+  hideSummary,
 }: EpisodeListCardProps) {
   const { frontmatter, hasYoutube, thumbnailUrl } = episode
   const epNumber = frontmatter.episode
@@ -92,7 +94,7 @@ export function EpisodeListCard({
                 {frontmatter.guest_org}
               </p>
             ) : null}
-            {frontmatter.summary ? (
+            {!hideSummary && frontmatter.summary ? (
               <p className="mt-2 line-clamp-2 text-sm text-white/70">
                 {frontmatter.summary}
               </p>

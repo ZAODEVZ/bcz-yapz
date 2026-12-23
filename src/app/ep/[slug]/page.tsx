@@ -253,8 +253,8 @@ export default async function EpisodePage({ params }: PageProps) {
               Click any timestamp to jump to that point in the YouTube video.
             </p>
             <div className="mt-4 space-y-3 text-[15px] leading-relaxed text-white/85">
-              {transcript.paragraphs.map((para, idx) => (
-                <p key={`${para.startSec}-${idx}`} id={`t-${para.startSec}`}>
+              {transcript.paragraphs.map((para) => (
+                <p key={para.anchor} id={para.anchor}>
                   {youtubeId && para.startSec < videoEnd ? (
                     <SeekButton
                       sec={para.startSec}

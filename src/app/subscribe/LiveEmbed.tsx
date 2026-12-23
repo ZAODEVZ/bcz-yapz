@@ -1,15 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useHostname } from '../_components/useHostname'
 
 const CHANNEL = 'bettercallzaal'
 
 export function LiveEmbed() {
-  const [parent, setParent] = useState<string | null>(null)
-
-  useEffect(() => {
-    setParent(window.location.hostname)
-  }, [])
+  const parent = useHostname()
 
   if (!parent) {
     return <div className="aspect-video w-full rounded-2xl bg-black" />

@@ -8,6 +8,8 @@ const TIMESTAMP_RE = /\[(\d{2}):(\d{2}):(\d{2})\]/g
 
 export interface TranscriptParagraph {
   startSec: number
+  /** Unique in its episode: `t-N`, then `t-N-2` for a later line in the same second. */
+  anchor: string
   text: string
 }
 
@@ -38,6 +40,7 @@ export function parseTranscript(slug: string): ParsedTranscript | null {
   const lines = body.split('\n').filter((line) => line.trim().length > 0)
 
   const paragraphs: TranscriptParagraph[] = []
+  const seen = new Map<number, number>()
   let lastSec = 0
 
   for (const line of lines) {
@@ -49,7 +52,10 @@ export function parseTranscript(slug: string): ParsedTranscript | null {
       .replace(/\s+/g, ' ')
       .trim()
     if (!cleaned) continue
-    paragraphs.push({ startSec, text: cleaned })
+    const count = (seen.get(startSec) ?? 0) + 1
+    seen.set(startSec, count)
+    const anchor = count === 1 ? `t-${startSec}` : `t-${startSec}-${count}`
+    paragraphs.push({ startSec, anchor, text: cleaned })
     if (startSec > lastSec) lastSec = startSec
   }
 

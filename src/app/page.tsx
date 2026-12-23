@@ -29,7 +29,13 @@ export default async function BczYapzPage() {
       {/* Every episode, featured one included, so the count and search cover all of them. */}
       <ArchiveTabs
         panels={{
-          yapz: <EpisodeList episodes={episodes} chaptersBySlug={chaptersBySlug} />,
+          yapz: (
+            <EpisodeList
+              episodes={episodes}
+              chaptersBySlug={chaptersBySlug}
+              featuredSlug={latest?.slug}
+            />
+          ),
           'earned-media': <EarnedMediaList />,
         }}
       />

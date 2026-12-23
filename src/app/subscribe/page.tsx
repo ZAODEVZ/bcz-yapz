@@ -207,7 +207,7 @@ export default function SubscribePage() {
               >
                 @bettercallzaal
               </Link>
-              ). If you're building something he should know about, the door
+              ). If you&apos;re building something he should know about, the door
               is open.
             </p>
           </div>

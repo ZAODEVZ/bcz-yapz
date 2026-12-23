@@ -11,10 +11,11 @@ import { episodeCanonicalPath } from '@/lib/episode-path'
 
 interface EpisodeListProps {
   episodes: Episode[]
+  featuredSlug?: string
   chaptersBySlug: Record<string, Chapter[] | null>
 }
 
-export function EpisodeList({ episodes, chaptersBySlug }: EpisodeListProps) {
+export function EpisodeList({ episodes, chaptersBySlug, featuredSlug }: EpisodeListProps) {
   const [activeTopic, setActiveTopic] = useState<string | null>(null)
   const [guestQuery, setGuestQuery] = useState('')
 
@@ -88,6 +89,7 @@ export function EpisodeList({ episodes, chaptersBySlug }: EpisodeListProps) {
                 <EpisodeListCard
                   episode={episode}
                   href={episodeCanonicalPath(episode, episodes)}
+                  hideSummary={!isFiltered && episode.slug === featuredSlug}
                   chapters={chaptersBySlug[episode.slug] ?? null}
                 />
               </li>

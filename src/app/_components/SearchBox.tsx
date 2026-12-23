@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import FlexSearchModule from 'flexsearch'
 import { searchHitHref } from '@/lib/episode-path'
@@ -26,6 +26,7 @@ interface SearchDoc {
   guestOrg?: string
   topics: string[]
   startSec: number
+  anchor?: string
   text: string
 }
 
@@ -58,57 +59,62 @@ function highlight(text: string, query: string): string {
 
 export function SearchBox() {
   const [query, setQuery] = useState('')
-  const [results, setResults] = useState<SearchDoc[]>([])
-  const [loading, setLoading] = useState(false)
+  const [index, setIndex] = useState<{
+    engine: FlexSearchDoc
+    docs: Map<string, SearchDoc>
+  } | null>(null)
+  const [failed, setFailed] = useState(false)
   const [open, setOpen] = useState(false)
-  const indexRef = useRef<FlexSearchDoc | null>(null)
-  const docsRef = useRef<Map<string, SearchDoc>>(new Map())
+  const requested = useRef(false)
   const containerRef = useRef<HTMLDivElement | null>(null)
 
+  // One request at a time; a failure releases the guard so it can be retried.
   async function loadIndex() {
-    if (indexRef.current) return
-    setLoading(true)
+    if (requested.current) return
+    requested.current = true
+    setFailed(false)
     try {
       const res = await fetch('/search-index.json')
+      if (!res.ok) throw new Error(`search index: HTTP ${res.status}`)
       const data: SearchIndex = await res.json()
-      const idx = new FlexSearch.Document({
+      const engine = new FlexSearch.Document({
         document: {
           id: 'id',
           index: ['text', 'guest', 'guestOrg', 'topics', 'ep'],
         },
         tokenize: 'forward',
       })
+      const docs = new Map<string, SearchDoc>()
       for (const doc of data.docs) {
-        idx.add(doc)
-        docsRef.current.set(doc.id, doc)
+        engine.add(doc)
+        docs.set(doc.id, doc)
       }
-      indexRef.current = idx
-    } finally {
-      setLoading(false)
+      setIndex({ engine, docs })
+    } catch (error) {
+      console.error(error)
+      requested.current = false
+      setFailed(true)
     }
   }
 
-  useEffect(() => {
-    if (!query.trim()) {
-      setResults([])
-      return
-    }
-    if (!indexRef.current) return
-    const hits = indexRef.current.search(query, { limit: 8 })
+  // Derived, so a query typed before the index arrives is answered when it does.
+  const results = useMemo(() => {
+    if (!query.trim() || !index) return []
+    const hits = index.engine.search(query, { limit: 8 })
     const seen = new Set<string>()
     const merged: SearchDoc[] = []
     for (const fieldHits of hits) {
       for (const id of fieldHits.result) {
         if (seen.has(id)) continue
         seen.add(id)
-        const doc = docsRef.current.get(id)
+        const doc = index.docs.get(id)
         if (doc) merged.push(doc)
         if (merged.length >= 12) break
       }
       if (merged.length >= 12) break
     }
-    setResults(merged)
-  }, [query])
+    return merged
+  }, [index, query])
 
   useEffect(() => {
     function onClick(e: MouseEvent) {
@@ -151,7 +157,14 @@ export function SearchBox() {
       />
       {open && query.trim().length > 0 ? (
         <div className="absolute left-0 right-0 top-full z-20 mt-2 max-h-96 overflow-y-auto rounded-md border border-white/10 bg-[#0d1b2a] shadow-lg">
-          {loading ? (
+          {failed ? (
+            <p role="alert" className="px-3 py-2 text-xs text-white/60">
+              Search could not load.{' '}
+              <button type="button" onClick={loadIndex} className="text-[#f5a623] underline">
+                Retry
+              </button>
+            </p>
+          ) : !index ? (
             <p className="px-3 py-2 text-xs text-white/60">Loading transcripts...</p>
           ) : results.length === 0 ? (
             <p className="px-3 py-2 text-xs text-white/60">No matches.</p>
@@ -160,7 +173,7 @@ export function SearchBox() {
               {results.map((r) => (
                 <li key={r.id}>
                   <Link
-                    href={searchHitHref(r, r.startSec)}
+                    href={r.anchor ? `${r.path}#${r.anchor}` : searchHitHref(r, r.startSec)}
                     onClick={() => setOpen(false)}
                     className="block px-3 py-2 text-sm transition hover:bg-white/5"
                   >
