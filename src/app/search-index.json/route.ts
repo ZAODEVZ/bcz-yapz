@@ -1,4 +1,5 @@
 import { getAllEpisodes } from '@/lib/episodes'
+import { episodeCanonicalPath } from '@/lib/episode-path'
 import { parseTranscript } from '@/lib/transcript'
 
 export const revalidate = 3600
@@ -7,10 +8,12 @@ interface SearchDoc {
   id: string
   slug: string
   ep: string
+  path: string
   guest: string
   guestOrg?: string
   topics: string[]
   startSec: number
+  anchor: string
   text: string
 }
 
@@ -34,10 +37,12 @@ export async function GET() {
         id: `${ep.slug}#${para.startSec}-${i}`,
         slug: ep.slug,
         ep: epLabel,
+        path: episodeCanonicalPath(ep, episodes),
         guest: ep.frontmatter.guest,
         guestOrg: ep.frontmatter.guest_org,
         topics: ep.frontmatter.topics,
         startSec: para.startSec,
+        anchor: para.anchor,
         text,
       })
     }

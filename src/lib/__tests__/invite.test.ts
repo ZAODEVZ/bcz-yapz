@@ -29,8 +29,7 @@ describe('invite', () => {
 
   it('has no published episode that lost the key of its upcoming page', async () => {
     const episodes = await getAllEpisodes()
-    // Upcoming pages had no comments before 23 Dec 2026, so earlier ones have none to lose.
-    for (const up of getAllUpcoming().filter((x) => commentSlug(x) >= '2026-12-23')) {
+    for (const up of getAllUpcoming()) {
       for (const ep of episodes.filter((e) => e.frontmatter.episode === up.episode)) {
         expect(episodeCommentSlug(ep), ep.slug).toBe(commentSlug(up))
       }

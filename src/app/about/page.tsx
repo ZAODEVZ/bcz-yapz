@@ -160,7 +160,7 @@ export default async function AboutPage() {
 
           <h2 className="mt-14 text-2xl font-bold sm:text-3xl">Want to be on?</h2>
           <p className="mt-4 text-base leading-relaxed text-white/85 sm:text-lg">
-            DM Zaal on Farcaster (<Link href={BCZ_YAPZ_PAGE.hostFarcaster} target="_blank" rel="noopener noreferrer" className="text-[#f5a623] hover:underline">@zaal</Link>) or X (<Link href="https://x.com/bettercallzaal" target="_blank" rel="noopener noreferrer" className="text-[#f5a623] hover:underline">@bettercallzaal</Link>). If you're building something he should know about, the door is open.
+            DM Zaal on Farcaster (<Link href={BCZ_YAPZ_PAGE.hostFarcaster} target="_blank" rel="noopener noreferrer" className="text-[#f5a623] hover:underline">@zaal</Link>) or X (<Link href="https://x.com/bettercallzaal" target="_blank" rel="noopener noreferrer" className="text-[#f5a623] hover:underline">@bettercallzaal</Link>). If you&apos;re building something he should know about, the door is open.
           </p>
         </div>
       </section>
