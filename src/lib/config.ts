@@ -15,7 +15,7 @@ export const SITE_SHARE_IMAGE = {
 export const BCZ_YAPZ_PAGE = {
   title: 'BCZ YapZ',
   tagline:
-    'Long-form conversations with web3 builders, music-first founders, and the operators building what comes next.',
+    'Long-form conversations with creators, founders, and the people building what comes next.',
   about:
     "BCZ YapZ is a long-form interview show hosted by BetterCallZaal. Each episode is a conversation with a builder, founder, or organizer working on something worth understanding - web3 music distribution, decentralized governance, AI tooling, on-chain photography, Maine community infrastructure, and more. Episodes run about 20 to 50 minutes, recorded live and posted to YouTube. Transcripts are archived in the open so the full catalog stays searchable.",
   hostName: 'BetterCallZaal',

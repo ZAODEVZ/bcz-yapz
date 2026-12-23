@@ -25,6 +25,7 @@ entities:
     - Zaal
   projects: []
 summary: "Zaal talks with Tom from Jub Jub on BCZ YapZ, recorded live on 8 December 2026."
+thumbnail_override: /thumbnails/2026-12-08-tom-jubjub.jpg
 ---
 
 ## Transcript

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { getAllEpisodes } from '@/lib/episodes'
+import { episodeCanonicalPath } from '@/lib/episode-path'
 import { getAllUpcoming } from '@/lib/upcoming'
 
 const SITE_URL = 'https://bczyapz.com'
@@ -10,7 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const episodes = await getAllEpisodes()
 
   const epEntries: MetadataRoute.Sitemap = episodes.map((ep) => ({
-    url: `${SITE_URL}/ep/${ep.slug}`,
+    url: `${SITE_URL}${episodeCanonicalPath(ep, episodes)}`,
     lastModified: ep.displayDate ? new Date(ep.displayDate) : new Date(),
     changeFrequency: 'weekly',
     priority: ep.frontmatter.youtube_url ? 0.7 : 0.4,

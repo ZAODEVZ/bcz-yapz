@@ -1,8 +1,9 @@
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import type { Metadata } from 'next'
 import { getAllEpisodes } from '@/lib/episodes'
+import { episodeCanonicalPath, episodeStaticParams, resolveEpisodeParam } from '@/lib/episode-path'
 import { parseChapters } from '@/lib/chapters'
 import { parseTranscript, formatTimestamp } from '@/lib/transcript'
 import { relatedEpisodes } from '@/lib/related'
@@ -21,8 +22,7 @@ function isoDuration(min: number | undefined): string | undefined {
 export const revalidate = 3600
 
 export async function generateStaticParams() {
-  const episodes = await getAllEpisodes()
-  return episodes.map((ep) => ({ slug: ep.slug }))
+  return episodeStaticParams(await getAllEpisodes())
 }
 
 function absoluteImageUrl(url: string): string {
@@ -36,8 +36,10 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
   const episodes = await getAllEpisodes()
-  const ep = episodes.find((e) => e.slug === slug)
-  if (!ep) return { title: 'Episode not found - BCZ YapZ' }
+  const resolved = resolveEpisodeParam(episodes, slug)
+  if (resolved.type === 'missing') return { title: 'Episode not found - BCZ YapZ' }
+  const ep = resolved.episode
+  const canonicalUrl = `${SITE_URL}${resolved.type === 'redirect' ? resolved.to : resolved.canonicalPath}`
 
   const fm = ep.frontmatter
   const epNum = fm.episode ?? ''
@@ -57,11 +59,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title,
     description,
+    alternates: { canonical: canonicalUrl },
     openGraph: {
       title,
       description,
       type: 'article',
-      url: `https://bczyapz.com/ep/${slug}`,
+      url: canonicalUrl,
       images: [image],
     },
     twitter: {
@@ -76,18 +79,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function EpisodePage({ params }: PageProps) {
   const { slug } = await params
   const episodes = await getAllEpisodes()
-  const ep = episodes.find((e) => e.slug === slug)
-  if (!ep) notFound()
+  const resolved = resolveEpisodeParam(episodes, slug)
+  if (resolved.type === 'missing') notFound()
+  if (resolved.type === 'redirect') permanentRedirect(resolved.to)
+  const ep = resolved.episode
 
   const fm = ep.frontmatter
   const epNum = fm.episode
-  const chapters = await parseChapters(slug)
-  const transcript = parseTranscript(slug)
+  const chapters = await parseChapters(ep.slug)
+  const transcript = parseTranscript(ep.slug)
   const related = relatedEpisodes(ep, episodes, 3)
 
   const youtubeId = fm.youtube_video_id
   const youtubeUrl = fm.youtube_url
-  const episodeUrl = `${SITE_URL}/ep/${slug}`
+  const videoEnd = fm.youtube_duration_sec ?? Infinity
+  const episodeUrl = `${SITE_URL}${resolved.canonicalPath}`
 
   const shareTitle = `${fm.guest}${fm.guest_org ? ` (${fm.guest_org})` : ''} on BCZ YapZ`
 
@@ -199,7 +205,7 @@ export default async function EpisodePage({ params }: PageProps) {
                 const label = `${ch.timestamp}  -  ${ch.title}`
                 return (
                   <li key={`${ch.timestamp}-${ch.title}`}>
-                    {youtubeId ? (
+                    {youtubeId && sec < videoEnd ? (
                       <SeekButton
                         sec={sec}
                         label={label}
@@ -249,7 +255,7 @@ export default async function EpisodePage({ params }: PageProps) {
             <div className="mt-4 space-y-3 text-[15px] leading-relaxed text-white/85">
               {transcript.paragraphs.map((para, idx) => (
                 <p key={`${para.startSec}-${idx}`} id={`t-${para.startSec}`}>
-                  {youtubeId ? (
+                  {youtubeId && para.startSec < videoEnd ? (
                     <SeekButton
                       sec={para.startSec}
                       label={`[${formatTimestamp(para.startSec)}]`}
@@ -268,7 +274,7 @@ export default async function EpisodePage({ params }: PageProps) {
         </section>
       ) : null}
 
-      <Comments slug={slug} />
+      <Comments slug={ep.slug} />
 
       {related.length > 0 ? (
         <section className="border-t border-white/10 bg-[#0a1628] px-4 py-8 sm:px-6 lg:px-8">
@@ -280,7 +286,7 @@ export default async function EpisodePage({ params }: PageProps) {
                 return (
                   <li key={relEp.slug}>
                     <Link
-                      href={`/ep/${relEp.slug}`}
+                      href={episodeCanonicalPath(relEp, episodes)}
                       className="block overflow-hidden rounded-lg border border-white/10 bg-white/5 transition hover:border-white/30"
                     >
                       <div className="relative aspect-video w-full bg-[#0a1628]">

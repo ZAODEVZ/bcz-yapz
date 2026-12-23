@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { ReactElement } from 'react'
+import { ArchiveTabs } from '../_components/ArchiveTabs'
 import HomePage from '../page'
 import { EpisodeList } from '../_components/EpisodeList'
 import { getAllEpisodes } from '@/lib/episodes'
@@ -16,8 +17,9 @@ function findByType(node: unknown, type: unknown): ReactElement | null {
     }
     return null
   }
-  const el = node as ReactElement<{ children?: unknown }>
+  const el = node as ReactElement<{ children?: unknown; panels?: { yapz: unknown } }>
   if (el.type === type) return el
+  if (el.type === ArchiveTabs) return findByType(el.props.panels?.yapz, type)
   return findByType(el.props?.children, type)
 }
 

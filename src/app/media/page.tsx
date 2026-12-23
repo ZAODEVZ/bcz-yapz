@@ -3,6 +3,7 @@ import { SITE_SHARE_IMAGE } from '@/lib/config'
 import Link from 'next/link'
 import { FollowFooter } from '../_components/FollowFooter'
 import { getAllEpisodes } from '@/lib/episodes'
+import { episodeCanonicalPath } from '@/lib/episode-path'
 import { APPEARANCES, MEDIA_CHECKED_ON, MEDIA_GROUPS } from '@/lib/media'
 
 export const revalidate = 3600
@@ -114,7 +115,7 @@ export default async function MediaPage() {
             {episodes.map((ep) => (
               <li key={ep.slug} className="px-4 py-3 text-sm">
                 <Link
-                  href={`/ep/${ep.slug}`}
+                  href={episodeCanonicalPath(ep, episodes)}
                   className="text-white/90 hover:text-[#f5a623]"
                 >
                   {ep.frontmatter.episode
