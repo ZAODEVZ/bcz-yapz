@@ -8,7 +8,7 @@ interface RoleRow { id: number; fid: number; role: 'admin' | 'guest_admin'; epis
 interface UserRow { fid: number; username: string; display_name: string | null; last_seen: string }
 interface AuditRow { id: number; fid: number; action: string; comment_id: number | null; episode_slug: string | null; created_at: string }
 interface Data { roles: RoleRow[]; users: UserRow[]; audit: AuditRow[]; envAdmins: number[] }
-export interface EpisodeOption { slug: string; label: string }
+export interface EpisodeOption { slug: string; label: string; href: string }
 
 const input = 'rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#f5a623] focus:outline-none'
 const button = 'rounded-lg bg-[#f5a623] px-4 py-2 text-sm font-semibold text-[#0a1628] disabled:opacity-40'
@@ -79,7 +79,7 @@ export function AdminPanel({ episodes }: { episodes: EpisodeOption[] }) {
             <p>You are a guest admin for these episodes. Open one to hide or delete comments:</p>
             <ul className="list-disc pl-5">
               {viewer.moderates.map((s) => (
-                <li key={s}><a href={`/ep/${s}#comments-heading`} className="text-[#f5a623] hover:underline">{label(s)}</a></li>
+                <li key={s}><a href={`${episodes.find((e) => e.slug === s)?.href ?? `/ep/${s}`}#comments-heading`} className="text-[#f5a623] hover:underline">{label(s)}</a></li>
               ))}
             </ul>
           </>

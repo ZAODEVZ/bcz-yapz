@@ -3,6 +3,7 @@ import { SITE_SHARE_IMAGE } from '@/lib/config'
 import Image from 'next/image'
 import Link from 'next/link'
 import { getAllEpisodes } from '@/lib/episodes'
+import { episodeCanonicalPath } from '@/lib/episode-path'
 
 const SITE_URL = 'https://bczyapz.com'
 
@@ -55,7 +56,7 @@ export default async function GuestsPage() {
               return (
                 <li key={ep.slug}>
                   <Link
-                    href={`/ep/${ep.slug}`}
+                    href={episodeCanonicalPath(ep, episodes)}
                     className="group block overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] transition hover:border-[#f5a623]/40 hover:bg-white/[0.07]"
                   >
                     <div className="relative aspect-video w-full bg-black">

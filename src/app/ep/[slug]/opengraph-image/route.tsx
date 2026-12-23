@@ -1,5 +1,6 @@
 import { ImageResponse } from 'next/og'
 import { getAllEpisodes } from '@/lib/episodes'
+import { episodeStaticParams, resolveEpisodeParam } from '@/lib/episode-path'
 
 export const revalidate = 3600
 export const size = { width: 1200, height: 630 }
@@ -9,8 +10,7 @@ export const contentType = 'image/png'
 // generateStaticParams. Without this the card rendered per request (ƒ in the
 // build table), and image rendering is CPU on the Vercel Hobby cap.
 export async function generateStaticParams() {
-  const episodes = await getAllEpisodes()
-  return episodes.map((ep) => ({ slug: ep.slug }))
+  return episodeStaticParams(await getAllEpisodes())
 }
 
 // The episode share card, used by the episode page when it has no YouTube
@@ -22,7 +22,8 @@ export async function GET(
 ) {
   const { slug } = await params
   const episodes = await getAllEpisodes()
-  const ep = episodes.find((e) => e.slug === slug)
+  const resolved = resolveEpisodeParam(episodes, slug)
+  const ep = resolved.type === 'missing' ? undefined : resolved.episode
 
   const fm = ep?.frontmatter
   const epNum = fm?.episode ?? ''

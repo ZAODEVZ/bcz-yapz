@@ -7,6 +7,7 @@ import { EpisodeListCard } from './EpisodeListCard'
 import { SearchBox } from './SearchBox'
 import { TopicChips } from './TopicChips'
 import { matchesGuest, sharedTopics } from '@/lib/archive'
+import { episodeCanonicalPath } from '@/lib/episode-path'
 
 interface EpisodeListProps {
   episodes: Episode[]
@@ -86,6 +87,7 @@ export function EpisodeList({ episodes, chaptersBySlug }: EpisodeListProps) {
               <li key={episode.slug} className="group">
                 <EpisodeListCard
                   episode={episode}
+                  href={episodeCanonicalPath(episode, episodes)}
                   chapters={chaptersBySlug[episode.slug] ?? null}
                 />
               </li>

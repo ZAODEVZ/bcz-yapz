@@ -7,11 +7,14 @@ import type { Chapter } from '@/lib/chapters'
 
 interface EpisodeListCardProps {
   episode: Episode
+  /** Canonical path, worked out by the list that has the whole catalog. */
+  href: string
   chapters: Chapter[] | null
 }
 
 export function EpisodeListCard({
   episode,
+  href,
   chapters,
 }: EpisodeListCardProps) {
   const { frontmatter, hasYoutube, thumbnailUrl } = episode
@@ -20,7 +23,7 @@ export function EpisodeListCard({
 
   return (
     <article className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.03] transition hover:border-white/25 hover:bg-white/[0.05]">
-      <Link href={`/ep/${episode.slug}`} className="block">
+      <Link href={href} className="block">
         <div className="grid grid-cols-1 gap-0 sm:grid-cols-[240px_1fr] md:grid-cols-[280px_1fr]">
           <div
             className={`relative aspect-video w-full overflow-hidden bg-black sm:aspect-auto sm:h-full ${hasYoutube ? '' : 'opacity-50'}`}
