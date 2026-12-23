@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { calendarFile, commentSlug, googleCalendarUrl, guestInvite } from '../invite'
-import { parseUpcoming } from '../upcoming'
+import { calendarFile, commentSlug, episodeCommentSlug, googleCalendarUrl, guestInvite } from '../invite'
+import { getAllEpisodes } from '../episodes'
+import { getAllUpcoming, parseUpcoming } from '../upcoming'
 
 const STUDIO = 'https://studio.example.com/private-room'
 const u = parseUpcoming('35-someone', `---
@@ -19,6 +20,21 @@ describe('invite', () => {
   it('names comments after the New York date, so they carry over to the episode', () => {
     expect(commentSlug(u)).toBe('2027-01-20-someone')
     expect(commentSlug({ ...u, episode_slug: '2027-01-20-someone-else' })).toBe('2027-01-20-someone-else')
+  })
+
+  it('keeps the upcoming comment key when the published slug differs', () => {
+    expect(episodeCommentSlug({ slug: '2027-01-20-someone-org', frontmatter: { comment_slug: commentSlug(u) } })).toBe(commentSlug(u))
+    expect(episodeCommentSlug({ slug: '2027-01-20-someone-org', frontmatter: {} })).toBe('2027-01-20-someone-org')
+  })
+
+  it('has no published episode that lost the key of its upcoming page', async () => {
+    const episodes = await getAllEpisodes()
+    // Upcoming pages had no comments before 23 Dec 2026, so earlier ones have none to lose.
+    for (const up of getAllUpcoming().filter((x) => commentSlug(x) >= '2026-12-23')) {
+      for (const ep of episodes.filter((e) => e.frontmatter.episode === up.episode)) {
+        expect(episodeCommentSlug(ep), ep.slug).toBe(commentSlug(up))
+      }
+    }
   })
 
   it('writes a valid calendar file', () => {

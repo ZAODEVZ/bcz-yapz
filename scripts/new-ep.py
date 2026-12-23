@@ -19,9 +19,11 @@ import datetime as dt
 import re
 import sys
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 REPO = Path(__file__).resolve().parent.parent
 TRANSCRIPTS_DIR = REPO / "content" / "transcripts"
+UPCOMING_DIR = REPO / "content" / "upcoming"
 
 
 def highest_ep_number() -> int:
@@ -34,6 +36,29 @@ def highest_ep_number() -> int:
             if n > max_n:
                 max_n = n
     return max_n
+
+
+def upcoming_comment_slug(episode: int) -> str | None:
+    """The key the episode's upcoming page saved comments under, if it had one.
+
+    Must give the same answer as commentSlug in src/lib/invite.ts.
+    """
+    for f in UPCOMING_DIR.glob("*.md"):
+        text = f.read_text(encoding="utf-8")
+
+        def field(key: str) -> str:
+            m = re.search(rf"^{key}:[ \t]*(.*)$", text, re.M)
+            return m.group(1).strip().strip("'\"") if m else ""
+
+        if field("episode") != str(episode):
+            continue
+        if field("episode_slug"):
+            return field("episode_slug")
+        start = dt.datetime.fromisoformat(field("starts_at").replace("Z", "+00:00"))
+        day = start.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+        guest = re.sub(r"^\d+-", "", f.stem)
+        return f"{day}-{guest}"
+    return None
 
 
 def main() -> None:
@@ -64,6 +89,8 @@ def main() -> None:
         print(f"error: {filepath.name} already exists", file=sys.stderr)
         sys.exit(1)
 
+    key = upcoming_comment_slug(episode)
+    comment_line = f"comment_slug: {key}\n" if key else ""
     org_line = f"guest_org: {args.org}\n" if args.org else ""
     links_lines = []
     if args.farcaster:
@@ -89,7 +116,7 @@ guest: {args.guest}
 date: {date_str}T00:00:00.000Z
 format: video-podcast
 language: en
-status: raw-undated
+{comment_line}status: raw-undated
 topics: []
 keywords: []
 entities:
@@ -109,6 +136,8 @@ Transcript pending.
     filepath.write_text(body, encoding="utf-8")
     print(f"created {filepath.relative_to(REPO)}")
     print(f"  ep {episode} | {args.guest}{' / ' + args.org if args.org else ''} | {date_str}")
+    if key:
+        print(f"  comments from the upcoming page carry over (comment_slug: {key})")
     print()
     print("Next:")
     print(f"  1. Fill youtube_url + youtube_video_id after publishing")

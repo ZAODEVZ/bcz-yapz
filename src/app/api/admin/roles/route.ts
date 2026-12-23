@@ -3,6 +3,7 @@ import { db, dbConfigured, DbError, eq } from '@/lib/server/db'
 import { getSession, rolesFor } from '@/lib/server/auth'
 import { envAdminFids, isAdmin, SLUG_RE, type Role } from '@/lib/roles'
 import { getAllEpisodes } from '@/lib/episodes'
+import { episodeCommentSlug } from '@/lib/invite'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -39,7 +40,7 @@ export async function POST(req: NextRequest) {
   if (!username || !role) return NextResponse.json({ error: 'Give a username and a role' }, { status: 400 })
   if (role === 'guest_admin') {
     if (!slug || !SLUG_RE.test(slug)) return NextResponse.json({ error: 'Pick the episode for a guest admin' }, { status: 400 })
-    if (!(await getAllEpisodes()).some((e) => e.slug === slug)) return NextResponse.json({ error: 'no such episode' }, { status: 404 })
+    if (!(await getAllEpisodes()).some((e) => episodeCommentSlug(e) === slug)) return NextResponse.json({ error: 'no such episode' }, { status: 404 })
   }
   const users = await db<{ fid: number }[]>(`yapz_users?username=${eq(username)}&select=fid`)
   if (!users[0]) return NextResponse.json({ error: `@${username} has not signed in yet. Ask them to sign in once, then try again` }, { status: 404 })

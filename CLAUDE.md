@@ -27,7 +27,7 @@ Deps: `gray-matter`, `zod`, `next`, `react`, `react-dom`. That's it. The comment
 
 ## Adding an episode (the loop)
 
-1. Scaffold the file: `npm run new-ep -- --slug guest-name --guest "Guest Name" --org "Org"` - creates `content/transcripts/<today>-<slug>.md` with valid frontmatter and auto-increments the episode number.
+1. Scaffold the file: `npm run new-ep -- --slug guest-name --guest "Guest Name" --org "Org"` - creates `content/transcripts/<today>-<slug>.md` with valid frontmatter and auto-increments the episode number. If the episode has a file in `content/upcoming`, run this before deleting it: it writes `comment_slug`, which keeps the comments from the upcoming page. A transcript written by hand needs `comment_slug` added by hand.
 2. Resolve guest handles: `npm run resolve-guest -- "Guest Name"` (or `--handle`/`--x-handle` for direct lookup). Copy the printed `guest_links` YAML into the transcript file.
 3. Paste the timestamped transcript into the `## Transcript` section.
 4. Validate: `npm run typecheck && npm run test`

@@ -1,3 +1,4 @@
+import type { Episode } from './types'
 import type { Upcoming } from './upcoming'
 
 // Calendar links and the guest invite for an upcoming episode. Pure functions:
@@ -18,9 +19,9 @@ export function pageUrl(u: Pick<Event, 'episode'>): string {
 }
 
 /**
- * The slug the episode gets once its transcript is published: the date it airs
- * in New York, then the guest. Comments use it from day one, so they are still
- * there when the episode page replaces this one.
+ * The key an upcoming episode's comments are saved under: the date it airs in
+ * New York, then the guest. The published slug can differ, so new-ep.py copies
+ * this key into the transcript as comment_slug.
  */
 export function commentSlug(u: Pick<Upcoming, 'slug' | 'starts_at' | 'episode_slug'>): string {
   if (u.episode_slug) return u.episode_slug
@@ -31,6 +32,11 @@ export function commentSlug(u: Pick<Upcoming, 'slug' | 'starts_at' | 'episode_sl
     day: '2-digit',
   }).format(new Date(u.starts_at))
   return `${day}-${u.slug.replace(/^\d+-/, '')}`
+}
+
+/** Where a published episode's comments and guest admins live. */
+export function episodeCommentSlug(ep: { slug: string; frontmatter: Pick<Episode['frontmatter'], 'comment_slug'> }): string {
+  return ep.frontmatter.comment_slug ?? ep.slug
 }
 
 function stamp(ms: number): string {

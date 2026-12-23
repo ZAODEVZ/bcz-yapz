@@ -46,6 +46,8 @@ export const EpisodeFrontmatterSchema = z.object({
   youtube_url: z.string().url().optional(),
   youtube_video_id: z.string().optional(),
   thumbnail_override: z.string().nullable().optional(),
+  /** Comment key of the upcoming page this episode had. new-ep.py writes it. */
+  comment_slug: z.string().optional(),
   audio_url: z.string().url().optional(),
   audio_bytes: z.number().int().positive().optional(),
   audio_duration_sec: z.number().int().positive().optional(),
