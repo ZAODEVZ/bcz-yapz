@@ -18,6 +18,7 @@
     "draft-socials": "python3 scripts/draft-socials.py",
     "assemble": "python3 scripts/assemble-episode.py",
     "ep:publish": "python3 scripts/ep-publish.py",
+    "spaces:index": "python3 scripts/spaces-archive.py",
     "test:py": "python3 -m unittest discover -s scripts -p \"test_*.py\""
   },
   "dependencies": {
