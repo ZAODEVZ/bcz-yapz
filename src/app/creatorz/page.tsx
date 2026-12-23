@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { SITE_SHARE_IMAGE } from '@/lib/config'
+import { episodeCanonicalPath } from '@/lib/episode-path'
 import { getAllEpisodes } from '@/lib/episodes'
 import { CREATORZ, creatorzEpisodes } from '@/lib/series'
 
@@ -23,7 +24,8 @@ export const metadata: Metadata = {
 export const revalidate = 3600
 
 export default async function CreatorzPage() {
-  const episodes = creatorzEpisodes(await getAllEpisodes())
+  const all = await getAllEpisodes()
+  const episodes = creatorzEpisodes(all)
 
   return (
     <main className="min-h-screen bg-[#0a1628] text-white">
@@ -58,7 +60,7 @@ export default async function CreatorzPage() {
                 return (
                   <li key={ep.slug}>
                     <Link
-                      href={`/ep/${ep.slug}`}
+                      href={episodeCanonicalPath(ep, all)}
                       className="group block overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] transition hover:border-[#f5a623]/40 hover:bg-white/[0.07]"
                     >
                       <div className="relative aspect-video w-full bg-black">
