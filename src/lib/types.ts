@@ -45,6 +45,8 @@ export const EpisodeFrontmatterSchema = z.object({
     .default('raw-undated'),
   youtube_url: z.string().url().optional(),
   youtube_video_id: z.string().optional(),
+  /** Video length. Timestamps at or past it are shown without a seek link. */
+  youtube_duration_sec: z.number().int().positive().optional(),
   thumbnail_override: z.string().nullable().optional(),
   audio_url: z.string().url().optional(),
   audio_bytes: z.number().int().positive().optional(),

@@ -92,6 +92,7 @@ export default async function EpisodePage({ params }: PageProps) {
 
   const youtubeId = fm.youtube_video_id
   const youtubeUrl = fm.youtube_url
+  const videoEnd = fm.youtube_duration_sec ?? Infinity
   const episodeUrl = `${SITE_URL}${resolved.canonicalPath}`
 
   const shareTitle = `${fm.guest}${fm.guest_org ? ` (${fm.guest_org})` : ''} on BCZ YapZ`
@@ -204,7 +205,7 @@ export default async function EpisodePage({ params }: PageProps) {
                 const label = `${ch.timestamp}  -  ${ch.title}`
                 return (
                   <li key={`${ch.timestamp}-${ch.title}`}>
-                    {youtubeId ? (
+                    {youtubeId && sec < videoEnd ? (
                       <SeekButton
                         sec={sec}
                         label={label}
@@ -254,7 +255,7 @@ export default async function EpisodePage({ params }: PageProps) {
             <div className="mt-4 space-y-3 text-[15px] leading-relaxed text-white/85">
               {transcript.paragraphs.map((para, idx) => (
                 <p key={`${para.startSec}-${idx}`} id={`t-${para.startSec}`}>
-                  {youtubeId ? (
+                  {youtubeId && para.startSec < videoEnd ? (
                     <SeekButton
                       sec={para.startSec}
                       label={`[${formatTimestamp(para.startSec)}]`}
