@@ -4,6 +4,7 @@ import { BCZ_YAPZ_PAGE, SITE_SHARE_IMAGE } from '@/lib/config'
 import { LiveEmbed } from './LiveEmbed'
 
 const SITE_URL = 'https://bczyapz.com'
+const GUEST_EMAIL = 'zaalp99@gmail.com'
 
 export const metadata: Metadata = {
   title: 'Subscribe - BCZ YapZ',
@@ -198,7 +199,7 @@ export default function SubscribePage() {
               >
                 @zaal
               </Link>
-              ) or X (
+              ), X (
               <Link
                 href="https://x.com/bettercallzaal"
                 target="_blank"
@@ -207,7 +208,14 @@ export default function SubscribePage() {
               >
                 @bettercallzaal
               </Link>
-              ). If you&apos;re building something he should know about, the door
+              ), or email{' '}
+              <a
+                href={`mailto:${GUEST_EMAIL}?subject=BCZ%20YapZ%20guest`}
+                className="text-[#f5a623] hover:underline"
+              >
+                {GUEST_EMAIL}
+              </a>
+              . If you&apos;re building something he should know about, the door
               is open.
             </p>
           </div>
