@@ -1,11 +1,12 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import type { Episode } from '@/lib/types'
 import type { Chapter } from '@/lib/chapters'
 import { EpisodeListCard } from './EpisodeListCard'
 import { SearchBox } from './SearchBox'
 import { TopicChips } from './TopicChips'
+import { useArchiveParam } from './useArchiveParam'
 import { matchesGuest, sharedTopics } from '@/lib/archive'
 import { episodeCanonicalPath } from '@/lib/episode-path'
 
@@ -16,8 +17,9 @@ interface EpisodeListProps {
 }
 
 export function EpisodeList({ episodes, chaptersBySlug, featuredSlug }: EpisodeListProps) {
-  const [activeTopic, setActiveTopic] = useState<string | null>(null)
-  const [guestQuery, setGuestQuery] = useState('')
+  const [topic, setActiveTopic] = useArchiveParam('topic')
+  const activeTopic = topic || null
+  const [guestQuery, setGuestQuery] = useArchiveParam('guest')
 
   // Only topics two or more episodes share; one-off tags made the chips thin.
   const { topTopics, topicCounts } = useMemo(() => {

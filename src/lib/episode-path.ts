@@ -26,6 +26,20 @@ export function episodeCanonicalPath(episode: Episode, episodes: Episode[]): str
   return `/ep/${n}`
 }
 
+/** The episodes numbered one below and one above, where exactly one has that number. */
+export function adjacentEpisodes(
+  episode: Episode,
+  episodes: Episode[]
+): { previous?: Episode; next?: Episode } {
+  const n = publicEpisodeNumber(episode)
+  if (n === null) return {}
+  const at = (number: number) =>
+    numberIsUnique(episodes, number)
+      ? episodes.find((item) => item.frontmatter.episode === number)
+      : undefined
+  return { previous: at(n - 1), next: at(n + 1) }
+}
+
 /**
  * RSS `<guid>` and `<link>` stay on the descriptive slug. `feed.ts` emits
  * this exact string. Podcast clients treat it as the episode identifier.

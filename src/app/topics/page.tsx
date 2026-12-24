@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { SITE_SHARE_IMAGE } from '@/lib/config'
 import Link from 'next/link'
+import { Directory } from '@/app/_components/Directory'
 import { getAllEpisodes } from '@/lib/episodes'
 
 const SITE_URL = 'https://bczyapz.com'
@@ -56,19 +57,24 @@ export default async function TopicsPage() {
             Click any topic to see every conversation that touches it.
           </p>
 
-          <ul className="mt-10 flex flex-wrap gap-2 text-sm">
-            {sorted.map(([topic, count]) => (
-              <li key={topic}>
-                <Link
-                  href={`/topic/${topic}`}
-                  className="inline-flex items-baseline gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-white/85 transition hover:border-[#f5a623]/60 hover:bg-white/[0.08] hover:text-[#f5a623]"
-                >
-                  <span>{topic.replace(/-/g, ' ')}</span>
-                  <span className="text-xs text-white/45">{count}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <Directory
+            label="Filter by topic"
+            className="mt-6 flex flex-wrap gap-2 text-sm"
+            entries={sorted.map(([topic, count]) => ({
+              keywords: `${topic} ${topic.replace(/-/g, ' ')}`,
+              card: (
+                <li key={topic}>
+                  <Link
+                    href={`/topic/${topic}`}
+                    className="inline-flex items-baseline gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-white/85 transition hover:border-[#f5a623]/60 hover:bg-white/[0.08] hover:text-[#f5a623]"
+                  >
+                    <span>{topic.replace(/-/g, ' ')}</span>
+                    <span className="text-xs text-white/45">{count}</span>
+                  </Link>
+                </li>
+              ),
+            }))}
+          />
         </div>
       </section>
     </main>
