@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { HeroSection } from './_components/HeroSection'
 import { FeaturedEpisode } from './_components/FeaturedEpisode'
 import { EpisodeList } from './_components/EpisodeList'
@@ -7,6 +8,9 @@ import { FollowFooter } from './_components/FollowFooter'
 import { StatsBar } from './_components/StatsBar'
 import { getAllEpisodes } from '@/lib/episodes'
 import { parseChapters, type Chapter } from '@/lib/chapters'
+
+// Filters live in the query, so every filtered address points back here.
+export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 export const revalidate = 3600
 

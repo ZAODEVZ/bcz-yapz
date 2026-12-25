@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { StartTime } from '@/app/[num]/StartTime'
-import { currentUpcoming, guestLink } from '@/lib/upcoming-state'
+import { nextScheduled, guestLink } from '@/lib/upcoming-state'
 import type { Upcoming } from '@/lib/upcoming'
 
 interface Props {
@@ -12,14 +12,14 @@ interface Props {
 }
 
 // /live is prerendered, so the build picks the first episode shown and the
-// browser re-picks it, which drops a guest once their episode has ended.
+// browser re-picks it, which drops a guest once their start time has passed.
 export function LiveGuest({ upcoming, initial }: Props) {
   const [u, setU] = useState(initial)
 
   useEffect(() => {
-    const pick = () => setU(currentUpcoming(upcoming, Date.now()))
+    const pick = () => setU(nextScheduled(upcoming, Date.now()))
     pick()
-    const id = setInterval(pick, 60_000)
+    const id = setInterval(pick, 1000)
     return () => clearInterval(id)
   }, [upcoming])
 

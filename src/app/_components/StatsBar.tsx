@@ -1,4 +1,5 @@
 import type { Episode } from '@/lib/types'
+import { countGuests } from '@/lib/archive'
 
 interface StatsBarProps {
   episodes: Episode[]
@@ -13,7 +14,7 @@ export function StatsBar({ episodes }: StatsBarProps) {
   const totalHours = Math.floor(totalMinutes / 60)
   const topics = new Set<string>()
   for (const e of published) for (const t of e.frontmatter.topics) topics.add(t)
-  const guestCount = published.length
+  const guestCount = countGuests(published)
 
   const stats: Array<{ value: string; label: string }> = [
     { value: String(published.length), label: 'episodes' },

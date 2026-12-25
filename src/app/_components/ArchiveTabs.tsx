@@ -1,7 +1,8 @@
 'use client'
 
-import { useState, type KeyboardEvent, type ReactNode } from 'react'
+import { Suspense, type KeyboardEvent, type ReactNode } from 'react'
 import { ARCHIVE_TABS, type ArchiveTab } from '@/lib/archive'
+import { ArchiveAddressWatcher, useArchiveParam } from './useArchiveParam'
 
 type TabId = ArchiveTab['id']
 
@@ -12,7 +13,13 @@ interface ArchiveTabsProps {
 
 export function ArchiveTabs({ panels }: ArchiveTabsProps) {
   const live = ARCHIVE_TABS.filter((t) => t.ready && panels[t.id] !== undefined)
-  const [active, setActive] = useState<TabId>(live[0]?.id ?? 'yapz')
+  const [tab, setTab] = useArchiveParam('tab')
+  const first: TabId = live[0]?.id ?? 'yapz'
+  const active = live.find((t) => t.id === tab)?.id ?? first
+
+  function setActive(id: TabId) {
+    setTab(id === first ? null : id)
+  }
 
   function onKeyDown(e: KeyboardEvent<HTMLButtonElement>) {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
@@ -24,7 +31,10 @@ export function ArchiveTabs({ panels }: ArchiveTabsProps) {
   }
 
   return (
-    <section className="bg-[#0a1628]">
+    <section id="archive" className="bg-[#0a1628]">
+      <Suspense fallback={null}>
+        <ArchiveAddressWatcher />
+      </Suspense>
       <div className="mx-auto max-w-4xl px-4 pt-12 sm:px-6 lg:px-0">
         <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f5a623]">
           The archive

@@ -33,6 +33,11 @@ export function sharedTopics(episodes: Filterable[], min = 2, limit = 10): Array
     .slice(0, limit)
 }
 
+/** People, not episodes: "Erik and Jonathan" is two, and a returning guest is one. */
+export function countGuests(episodes: Filterable[]): number {
+  return new Set(episodes.flatMap((ep) => ep.frontmatter.guest.split(' and '))).size
+}
+
 /** Case-insensitive match on guest name or project; an empty query matches everything. */
 export function matchesGuest(ep: Filterable, query: string): boolean {
   const q = query.trim().toLowerCase()

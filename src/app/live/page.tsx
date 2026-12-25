@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { getLiveSchedule } from '@/lib/upcoming'
 import { LiveGuest } from './LiveGuest'
 import { LiveStage } from './LiveStage'
+import { Replays } from './Replays'
+import { getAllEpisodes } from '@/lib/episodes'
 
 const SITE_URL = 'https://bczyapz.com'
 
@@ -28,8 +30,9 @@ export const metadata: Metadata = {
   },
 }
 
-export default function LivePage() {
+export default async function LivePage() {
   const { upcoming, initial } = getLiveSchedule()
+  const episodes = await getAllEpisodes()
 
   return (
     <main className="min-h-screen bg-[#0a1628] text-white">
@@ -41,13 +44,6 @@ export default function LivePage() {
           >
             &larr; All episodes
           </Link>
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-[#f5a623]">
-            <span className="relative inline-flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-red-500" />
-            </span>
-            Live
-          </p>
         </div>
       </header>
 
@@ -59,8 +55,7 @@ export default function LivePage() {
                 BCZ YapZ Live
               </h1>
               <p className="mt-2 text-sm text-white/65 sm:text-base">
-                Streaming on twitch.tv/bettercallzaal. Offline panel shows when
-                not live.
+                Streaming on twitch.tv/bettercallzaal.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 text-xs">
@@ -84,9 +79,11 @@ export default function LivePage() {
           </div>
 
           <LiveGuest upcoming={upcoming} initial={initial} />
-
-          <LiveStage />
         </div>
+
+        <LiveStage />
+
+        <Replays episodes={episodes} />
       </section>
     </main>
   )

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { SITE_SHARE_IMAGE } from '@/lib/config'
 import Image from 'next/image'
 import Link from 'next/link'
+import { Directory } from '@/app/_components/Directory'
 import { getAllEpisodes } from '@/lib/episodes'
 import { episodeCanonicalPath } from '@/lib/episode-path'
 
@@ -46,59 +47,64 @@ export default async function GuestsPage() {
           </h1>
           <p className="mt-3 max-w-2xl text-sm text-white/65 sm:text-base">
             Every builder, founder, and organizer Zaal has sat down with -
-            in order of appearance. Click any card to open the episode.
+            newest first. Click any card to open the episode.
           </p>
 
-          <ul className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {episodes.map((ep) => {
+          <Directory
+            label="Filter by guest or project"
+            className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"
+            entries={episodes.map((ep) => {
               const fm = ep.frontmatter
               const epNum = fm.episode ?? ''
-              return (
-                <li key={ep.slug}>
-                  <Link
-                    href={episodeCanonicalPath(ep, episodes)}
-                    className="group block overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] transition hover:border-[#f5a623]/40 hover:bg-white/[0.07]"
-                  >
-                    <div className="relative aspect-video w-full bg-black">
-                      {ep.thumbnailUrl ? (
-                        <Image
-                          src={ep.thumbnailUrl}
-                          alt={`${fm.guest} on BCZ YapZ`}
-                          fill
-                          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                          className="object-cover transition group-hover:scale-[1.03]"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center text-xs text-white/30">
-                          unposted
-                        </div>
-                      )}
-                      {epNum ? (
-                        <div className="absolute left-3 top-3 rounded-md bg-black/70 px-2 py-1 text-[10px] font-bold backdrop-blur">
-                          EP {epNum}
-                        </div>
-                      ) : null}
-                    </div>
-                    <div className="p-3">
-                      <div className="line-clamp-2 text-sm font-semibold leading-tight text-white">
-                        {fm.guest}
+              return {
+                keywords: `${fm.guest} ${fm.guest_org ?? ''}`,
+                card: (
+                  <li key={ep.slug}>
+                    <Link
+                      href={episodeCanonicalPath(ep, episodes)}
+                      className="group block overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] transition hover:border-[#f5a623]/40 hover:bg-white/[0.07]"
+                    >
+                      <div className="relative aspect-video w-full bg-black">
+                        {ep.thumbnailUrl ? (
+                          <Image
+                            src={ep.thumbnailUrl}
+                            alt={`${fm.guest} on BCZ YapZ`}
+                            fill
+                            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                            className="object-cover transition group-hover:scale-[1.03]"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-xs text-white/30">
+                            unposted
+                          </div>
+                        )}
+                        {epNum ? (
+                          <div className="absolute left-3 top-3 rounded-md bg-black/70 px-2 py-1 text-[10px] font-bold backdrop-blur">
+                            EP {epNum}
+                          </div>
+                        ) : null}
                       </div>
-                      {fm.guest_org ? (
-                        <div className="mt-1 line-clamp-1 text-xs text-white/55">
-                          {fm.guest_org}
+                      <div className="p-3">
+                        <div className="line-clamp-2 text-sm font-semibold leading-tight text-white">
+                          {fm.guest}
                         </div>
-                      ) : null}
-                      {ep.displayDate ? (
-                        <div className="mt-2 text-[11px] text-white/40">
-                          {ep.displayDate}
-                        </div>
-                      ) : null}
-                    </div>
-                  </Link>
-                </li>
-              )
+                        {fm.guest_org ? (
+                          <div className="mt-1 line-clamp-1 text-xs text-white/55">
+                            {fm.guest_org}
+                          </div>
+                        ) : null}
+                        {ep.displayDate ? (
+                          <div className="mt-2 text-[11px] text-white/40">
+                            {ep.displayDate}
+                          </div>
+                        ) : null}
+                      </div>
+                    </Link>
+                  </li>
+                ),
+              }
             })}
-          </ul>
+          />
         </div>
       </section>
     </main>
