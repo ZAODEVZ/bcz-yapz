@@ -114,6 +114,9 @@ export function FollowFooter() {
           <Link href="/guests" className="hover:text-[#f5a623]">
             Guests
           </Link>
+          <Link href="/creatorz" className="hover:text-[#f5a623]">
+            ZAO CreatorZ
+          </Link>
           <Link href="/topics" className="hover:text-[#f5a623]">
             Topics
           </Link>
