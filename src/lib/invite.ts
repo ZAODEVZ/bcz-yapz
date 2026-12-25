@@ -19,19 +19,12 @@ export function pageUrl(u: Pick<Event, 'episode'>): string {
 }
 
 /**
- * The key an upcoming episode's comments are saved under: the date it airs in
- * New York, then the guest. The published slug can differ, so new-ep.py copies
- * this key into the transcript as comment_slug.
+ * The key an upcoming episode's comments are saved under: its episode number,
+ * which stays the same when the show moves to another day. The published slug
+ * is different, so new-ep.py copies this key into the transcript as comment_slug.
  */
-export function commentSlug(u: Pick<Upcoming, 'slug' | 'starts_at' | 'episode_slug'>): string {
-  if (u.episode_slug) return u.episode_slug
-  const day = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/New_York',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date(u.starts_at))
-  return `${day}-${u.slug.replace(/^\d+-/, '')}`
+export function commentSlug(u: Pick<Upcoming, 'episode' | 'episode_slug'>): string {
+  return u.episode_slug || `episode-${u.episode}`
 }
 
 /** Where a published episode's comments and guest admins live. */

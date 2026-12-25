@@ -19,7 +19,6 @@ import datetime as dt
 import re
 import sys
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 REPO = Path(__file__).resolve().parent.parent
 TRANSCRIPTS_DIR = REPO / "content" / "transcripts"
@@ -47,17 +46,13 @@ def upcoming_comment_slug(episode: int) -> str | None:
         text = f.read_text(encoding="utf-8")
 
         def field(key: str) -> str:
-            m = re.search(rf"^{key}:[ \t]*(.*)$", text, re.M)
+            # A trailing YAML comment is not part of the value.
+            m = re.search(rf"^{key}:[ \t]*(.*?)[ \t]*(?:(?<!\S)#.*)?$", text, re.M)
             return m.group(1).strip().strip("'\"") if m else ""
 
         if field("episode") != str(episode):
             continue
-        if field("episode_slug"):
-            return field("episode_slug")
-        start = dt.datetime.fromisoformat(field("starts_at").replace("Z", "+00:00"))
-        day = start.astimezone(ZoneInfo("America/New_York")).date().isoformat()
-        guest = re.sub(r"^\d+-", "", f.stem)
-        return f"{day}-{guest}"
+        return field("episode_slug") or f"episode-{episode}"
     return None
 
 

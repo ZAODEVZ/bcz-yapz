@@ -32,9 +32,14 @@ def scaffold(upcoming: str) -> str:
 
 
 class CommentSlugTest(unittest.TestCase):
-    def test_uses_the_new_york_air_date_and_upcoming_name(self):
-        out = scaffold("---\nepisode: 35\nstarts_at: 2026-12-23T01:00:00Z\n---\n")
-        self.assertIn("\ncomment_slug: 2026-12-22-aaron\n", out)
+    def test_same_key_when_the_show_moves_to_another_day(self):
+        for day in ("2026-12-23", "2026-12-30"):
+            out = scaffold(f"---\nepisode: 35\nstarts_at: {day}T01:00:00Z\n---\n")
+            self.assertIn("\ncomment_slug: episode-35\n", out)
+
+    def test_trailing_yaml_comments_are_ignored(self):
+        out = scaffold("---\nepisode: 35 # next\nstarts_at: 2026-12-23T01:00:00Z # 8 PM ET\n---\n")
+        self.assertIn("\ncomment_slug: episode-35\n", out)
 
     def test_episode_slug_wins(self):
         out = scaffold("---\nepisode: 35\nstarts_at: '2026-12-22T22:00:00Z'\nepisode_slug: chosen\n---\n")

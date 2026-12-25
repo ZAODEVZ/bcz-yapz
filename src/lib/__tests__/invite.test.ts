@@ -17,9 +17,14 @@ topics: [Music, Apps]
 `)!
 
 describe('invite', () => {
-  it('names comments after the New York date, so they carry over to the episode', () => {
-    expect(commentSlug(u)).toBe('2027-01-20-someone')
+  it('names comments after the episode number, unless episode_slug is set', () => {
+    expect(commentSlug(u)).toBe('episode-35')
     expect(commentSlug({ ...u, episode_slug: '2027-01-20-someone-else' })).toBe('2027-01-20-someone-else')
+  })
+
+  it('keeps the same comment key when the show moves to another day', () => {
+    const moved = { ...u, starts_at: '2027-01-28T01:30:00Z' }
+    expect(commentSlug(moved)).toBe(commentSlug(u))
   })
 
   it('keeps the upcoming comment key when the published slug differs', () => {
